@@ -90,6 +90,8 @@ public:
   typedef void (*ChangeFn)(I2R_RuleKind kind, uint8_t key);
   // 입력, 센서 규칙이 실행될 때 (시리얼에 남길 때 씀)
   typedef void (*FireFn)(I2R_RuleKind kind, uint16_t si, const I2R_Target &t);
+  // 센서 측정값을 직접 넘겨줄 때 (보정 전 값, 못 읽으면 NAN)
+  typedef float (*SensorFn)(I2R_Sensor sensor);
 
   explicit I2R_Rules(I2R_PLC &plc);
 
@@ -131,6 +133,9 @@ public:
   float offset(I2R_Sensor sensor) const { return _offset[sensor]; }
   void setOffset(I2R_Sensor sensor, float v) { _offset[sensor] = round1(v); }  // 부팅 때 되살리기
   float value(I2R_Sensor sensor) const;  // 측정값 + 보정값 (0.1 단위). 못 읽으면 NAN. 규칙도 이 값을 쓴다
+  // 센서 두 자리(I2R_TEMP, I2R_HUMI)에 온습도 대신 다른 값을 쓴다 (예: i2r-04 전압 voltAdc, voltBat).
+  // 정하지 않으면 보드의 온습도(plc.temperature(), plc.humidity())
+  void setSensorReader(SensorFn fn) { _reader = fn; }
 
   // ---- 알림 ----
   void onRemote(RemoteFn fn) { _remote = fn; }
@@ -183,6 +188,8 @@ private:
   RemoteFn _remote = nullptr;
   ChangeFn _change = nullptr;
   FireFn _fire = nullptr;
+  SensorFn _reader = nullptr;
+  float raw(I2R_Sensor sensor) const;  // 보정 전 측정값
 
   I2R_Result checkTarget(I2R_Target &t) const;  // 이 보드 MAC이면 ""로 바꾸고 번호 확인
   static bool validSec(uint32_t s) { return s <= I2R_MAX_SEC; }

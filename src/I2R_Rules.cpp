@@ -376,18 +376,23 @@ I2R_Result I2R_Rules::restoreSensor(const I2R_SensorRule &r) {
   return I2R_OK;
 }
 
+float I2R_Rules::raw(I2R_Sensor sensor) const {
+  if (_reader) return _reader(sensor);
+  return (sensor == I2R_TEMP) ? _plc.temperature() : _plc.humidity();
+}
+
 float I2R_Rules::value(I2R_Sensor sensor) const {
-  float raw = (sensor == I2R_TEMP) ? _plc.temperature() : _plc.humidity();
-  if (isnan(raw)) return NAN;
-  return round1(raw + _offset[sensor]);
+  float r = raw(sensor);
+  if (isnan(r)) return NAN;
+  return round1(r + _offset[sensor]);
 }
 
 I2R_Result I2R_Rules::calibrate(I2R_Sensor sensor, float target) {
   if (sensor != I2R_TEMP && sensor != I2R_HUMI) return I2R_BAD_V;
   if (!validLevel(target)) return I2R_BAD_V;
-  float raw = (sensor == I2R_TEMP) ? _plc.temperature() : _plc.humidity();
-  if (isnan(raw)) return I2R_BAD_V;  // 센서를 읽지 못하면 보정할 수 없다
-  _offset[sensor] = round1(target - raw);
+  float r = raw(sensor);
+  if (isnan(r)) return I2R_BAD_V;  // 센서를 읽지 못하면 보정할 수 없다
+  _offset[sensor] = round1(target - r);
   changed(I2R_KIND_CAL, sensor);
   return I2R_OK;
 }
