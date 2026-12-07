@@ -163,16 +163,16 @@ void loop() {
 
 | 함수 | 설명 | 상태 |
 |---|---|:---:|
-| `I2R_Rules rules(plc)`, `rules.begin()`, `rules.update()` | 만들기, 비우기, `loop()`에서 매번 (`plc.update()` 바로 뒤) | 🛠️ |
-| `rules.addInput(입력, 될때, 지연초, 동작초, 대상)` | 입력이 `ON`/`OFF`가 되는 순간부터 지연초 뒤 대상을 바꾸고, 켰으면 동작초 뒤 끔 (0 = 계속). 지연 중 같은 방향으로 다시 바뀌면 처음부터 셈 | 🛠️ |
-| `rules.addSchedule(출력, 시작초, 끝초, 요일)` | 0시부터 센 초 (9:00 = 32400). 시작 > 끝이면 자정을 넘음. 요일 -1 = 매일, 0 = 일요일 ~ 6. 들어가는 순간 켜고 나가는 순간 끔 | 🛠️ |
-| `rules.setClock(함수)` | `bool 함수(uint32_t &초, uint8_t &요일)`: 지금 시각. 모르면 `false` (시간표는 쉼) | 🛠️ |
-| `rules.addSensor(I2R_TEMP, 올라갈때, 기준, 지연초, 동작초, 대상)` | 기준을 넘는 순간 (i2r-03). 처음 값은 -1이라 등록할 때 이미 기준 이상이면 "올라갈 때"가 곧바로 실행 | 🛠️ |
+| `I2R_Rules rules(plc)`, `rules.begin()`, `rules.update()` | 만들기, 비우기, `loop()`에서 매번 (`plc.update()` 바로 뒤) | ✅ |
+| `rules.addInput(입력, 될때, 지연초, 동작초, 대상)` | 입력이 `ON`/`OFF`가 되는 순간부터 지연초 뒤 대상을 바꾸고, 켰으면 동작초 뒤 끔 (0 = 계속). 지연 중 같은 방향으로 다시 바뀌면 처음부터 셈 | ✅ |
+| `rules.addSchedule(출력, 시작초, 끝초, 요일)` | 0시부터 센 초 (9:00 = 32400). 시작 > 끝이면 자정을 넘음. 요일 -1 = 매일, 0 = 일요일 ~ 6. 들어가는 순간 켜고 나가는 순간 끔 | ✅ |
+| `rules.setClock(함수)` | `bool 함수(uint32_t &초, uint8_t &요일)`: 지금 시각. 모르면 `false` (시간표는 쉼) | ✅ |
+| `rules.addSensor(I2R_TEMP, 올라갈때, 기준, 지연초, 동작초, 대상)` | 기준을 넘는 순간 (i2r-03). 처음 값은 -1이라 등록할 때 이미 기준 이상이면 "올라갈 때"가 곧바로 실행 | ✅ |
 | `rules.calibrate(I2R_TEMP, 25.0)`, `rules.value(I2R_TEMP)` | 지금 값이 25.0이 되도록 보정 / 보정된 값. 규칙도 보정된 값으로 판단 | 🛠️ |
 | `I2R_Target::local(출력, ON)`, `I2R_Target::remote(MAC, 출력, ON)` | 바꿀 출력: 이 보드 / 다른 보드 (`onRemote`로 넘김) | 🛠️ |
 | `inputCount`·`inputAt`·`removeInput`·`clearInput` 등 | 목록 읽기, 지우기 (시간표, 센서도 같은 모양) | 🛠️ |
 | `onChange(함수)`, `restoreInput(규칙)` 등 | 바뀌면 알림(저장할 때), 저장한 규칙을 번호 그대로 되살리기 | 🛠️ |
-| `onFire(함수)` | 규칙이 실행될 때 알림 | 🛠️ |
+| `onFire(함수)` | 규칙이 실행될 때 알림 | ✅ |
 
 - 규칙 수: 입력 규칙 40, 시간표 칸 40, 센서 규칙 40 (고정 메모리 약 4KB). 넘으면 `I2R_FULL`.
 - 엔진은 규칙을 저장하지 않습니다. 껐다 켜도 남게 하려면 `onChange`에서 저장하고 부팅 때 `restore...`로 되살립니다.
@@ -195,9 +195,9 @@ void loop() {
 | Counter | IN1이 5번 들어오면 OUT1 켜기, IN2로 처음부터 (CTU) | ✅ |
 | BlinkOutput | IN1이 들어오면 OUT1 깜빡이기, IN2로 멈춤 | ✅ |
 | StateReport | 출력이 바뀔 때 알림, 입력이 바뀔 때만 보여 주기, 남은 시간, 시리얼로 `1010` 넣어 출력 한꺼번에 바꾸기 | ✅ |
-| RuleInput | 규칙 엔진: IN1 → 3초 뒤 OUT2 4초, IN2 켜짐/꺼짐 → OUT1 켜짐/꺼짐 | 🛠️ |
-| RuleSchedule | 규칙 엔진: 켠 뒤 30초부터 1분 동안 OUT1 켜기 (가짜 시계) | 🛠️ |
-| RuleSensor | 규칙 엔진: 지금보다 1도 오르면 OUT1 10초 (i2r-03) | 🛠️ |
+| RuleInput | 규칙 엔진: IN1 → 3초 뒤 OUT2 4초, IN2 켜짐/꺼짐 → OUT1 켜짐/꺼짐 | ✅ |
+| RuleSchedule | 규칙 엔진: 올린 뒤 30초부터 1분 동안 OUT1 켜기 (컴파일한 PC 시각을 한국 시간으로 씀) | ✅ |
+| RuleSensor | 규칙 엔진: 지금보다 1도 오르면 OUT1 10초 (i2r-03) | ✅ |
 
 예제는 `I2R_PLC plc(I2R_03);`로 되어 있습니다. 내 보드에 맞게 `I2R_02`나 `I2R_04`로 바꾸세요.
 
