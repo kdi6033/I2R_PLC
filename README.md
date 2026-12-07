@@ -178,6 +178,33 @@ void loop() {
 - 엔진은 규칙을 저장하지 않습니다. 껐다 켜도 남게 하려면 `onChange`에서 저장하고 부팅 때 `restore...`로 되살립니다.
 - 다시 `plc.output()`을 부르면 이전 자동 끄기는 취소됩니다 (규칙이 켠 출력도 같음).
 
+### 원격 제어 브리지 `I2R_PLC_IoT` (웹, 휴대폰, 시뮬레이터, 아마존 서버)
+
+[i2r 프로토콜](https://github.com/kdi6033/i2r-server/blob/main/protocol.md)로 출력과 규칙을 원격에서 다룹니다. **I2R_IoT 라이브러리가 함께 필요합니다** (라이브러리 매니저가 같이 설치하자고 묻습니다). 이 파일을 `#include`한 스케치에서만 쓰이므로, 다른 예제는 I2R_IoT 없이도 컴파일됩니다.
+
+```cpp
+#include <I2R_PLC_IoT.h>
+
+I2R_PLC plc(I2R_03);
+I2R_Rules rules(plc);
+I2R_PLC_IoT iot(plc, rules);
+
+void setup() { iot.begin(); }
+void loop()  { iot.update(); }  // plc.update(), rules.update()를 따로 부르지 않습니다
+```
+
+| 함수 | 설명 | 상태 |
+|---|---|:---:|
+| `I2R_PLC_IoT iot(plc, rules)`, `iot.begin()`, `iot.update()` | 만들기, 시작(시리얼 115200, Wi-Fi, 저장한 규칙 되살리기), `loop()`에서 매번 | 🛠️ |
+| (자동) `so`, `bio`, `sch`, `bs` | 출력, 입력 규칙, 시간표, 센서 규칙과 보정을 프로토콜대로 받고 답함 | 🛠️ |
+| (자동) 저장 | 규칙과 보정값이 바뀌면 2초 뒤 보드(NVS)에 저장, 켤 때 번호 그대로 되살림 | 🛠️ |
+| (자동) 다른 보드 | 대상이 다른 보드인 규칙은 같은 그룹 in 토픽으로 `so` | 🛠️ |
+| `iot.net()`, `iot.link()`, `iot.time()` | 안쪽 I2R_Net, I2R_Link, I2R_Time 꺼내기 | 🛠️ |
+| `iot.setVersion("1.0.0")`, `iot.setLed(false)` | `hello`에 넣을 버전 / 보드 LED로 접속 상태 표시 끄기 (`begin()` 전에) | 🛠️ |
+
+- Wi-Fi와 서버 설정은 USB로 `si`를 보내 넣습니다 (I2R_IoT `tools/send-si.ps1`).
+- 온습도 센서가 없는 i2r-02, i2r-04는 `bs`에 `bad_ts`로 답하고, 상태에 온습도를 넣지 않습니다.
+
 ## ✅ 예제
 
 | 예제 | 내용 | 상태 |
@@ -198,6 +225,7 @@ void loop() {
 | RuleInput | 규칙 엔진: IN1 → 3초 뒤 OUT2 4초, IN2 켜짐/꺼짐 → OUT1 켜짐/꺼짐 | ✅ |
 | RuleSchedule | 규칙 엔진: 올린 뒤 30초부터 1분 동안 OUT1 켜기 (컴파일한 PC 시각을 한국 시간으로 씀) | ✅ |
 | RuleSensor | 규칙 엔진: 지금보다 1도 오르면 OUT1 10초 (i2r-03) | ✅ |
+| PLC_IoT | 원격 제어 브리지: 웹, 시뮬레이터, 서버에서 출력, 규칙, 보정 (I2R_IoT 필요) | 🛠️ |
 
 예제는 `I2R_PLC plc(I2R_03);`로 되어 있습니다. 내 보드에 맞게 `I2R_02`나 `I2R_04`로 바꾸세요.
 
