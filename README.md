@@ -225,7 +225,7 @@ void loop()  { iot.update(); }  // plc.update(), rules.update()를 따로 부르
 | RuleInput | 규칙 엔진: IN1 → 3초 뒤 OUT2 4초, IN2 켜짐/꺼짐 → OUT1 켜짐/꺼짐 | ✅ |
 | RuleSchedule | 규칙 엔진: 올린 뒤 30초부터 1분 동안 OUT1 켜기 (컴파일한 PC 시각을 한국 시간으로 씀) | ✅ |
 | RuleSensor | 규칙 엔진: 지금보다 1도 오르면 OUT1 10초 (i2r-03) | ✅ |
-| PLC_IoT | 원격 제어 브리지: 웹, 시뮬레이터, 서버에서 출력, 규칙, 보정 (I2R_IoT 필요) | 🛠️ |
+| PLC_IoT | 원격 제어 브리지: 웹, 시뮬레이터, 서버에서 출력, 규칙, 보정 (I2R_IoT 필요). 블루투스로 Wi-Fi 넣기, 공장 초기화 버튼(짧게 Wi-Fi만, 3초 이상 규칙까지) 포함 | 🛠️ |
 
 예제는 `I2R_PLC plc(I2R_03);`로 되어 있습니다. 내 보드에 맞게 `I2R_02`나 `I2R_04`로 바꾸세요.
 
